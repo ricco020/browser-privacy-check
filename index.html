@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser Privacy Check - What Does Your Browser Reveal?</title>
+<meta name="description" content="See the signals your browser exposes to every website. 100% client-side: nothing is sent, stored or shared.">
+<style>
+  :root { --accent: #7c3aed; --muted: #64748b; }
+  body { font-family: Georgia, 'Times New Roman', serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1e293b; line-height: 1.6; }
+  h1 { font-size: 1.7rem; }
+  button { font-size: 1rem; padding: .55rem 1rem; border-radius: .5rem; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: var(--accent); margin-left: .5rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  td { padding: .4rem .3rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  td:first-child { color: var(--muted); white-space: nowrap; padding-right: 1rem; }
+  td:last-child { font-weight: 600; word-break: break-word; text-align: right; }
+  .note { color: var(--muted); font-size: .9rem; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<h1>What does your browser reveal about you?</h1>
+<p>Every website you visit can read the signals below without asking. Click the button to see them - everything runs locally in your browser, nothing is sent, stored or shared.</p>
+<p>
+  <button type="button" id="run">Show what my browser reveals</button>
+  <button type="button" id="clear" class="secondary">Clear</button>
+</p>
+<div id="out"></div>
+<h2>Why this matters</h2>
+<p>Each value is harmless on its own. Combined, they form a fingerprint that can make your browser rare or even unique among visitors, letting sites recognise you without cookies. This tool cannot honestly tell you how unique you are - that requires comparing you against a large dataset on a server, and this page deliberately sends nothing.</p>
+<p class="note">Full version with guidance in 6 languages: <a href="https://wethepurple.org/browser-privacy-check">wethepurple.org/browser-privacy-check</a>. MIT licensed.</p>
+<script>
+(function () {
+  "use strict";
+  var NA = "not exposed by this browser";
+  function mm(q) { return typeof window.matchMedia === "function" ? window.matchMedia(q).matches : null; }
+  function yn(v) { return v === true ? "yes" : v === false ? "no" : NA; }
+  function signals() {
+    var n = navigator;
+    var dnt = n.doNotTrack === "1" || n.globalPrivacyControl === true;
+    var conn = n.connection && n.connection.effectiveType ? n.connection.effectiveType : null;
+    return [
+      ["User agent", n.userAgent || NA],
+      ["Platform", n.platform || NA],
+      ["Languages", (n.languages && n.languages.join(", ")) || n.language || NA],
+      ["Time zone", Intl.DateTimeFormat().resolvedOptions().timeZone || NA],
+      ["Screen", screen.width + " x " + screen.height + ", " + screen.colorDepth + "-bit"],
+      ["Pixel ratio", String(window.devicePixelRatio || 1)],
+      ["CPU cores", n.hardwareConcurrency ? String(n.hardwareConcurrency) : NA],
+      ["Device memory", n.deviceMemory ? "~" + n.deviceMemory + " GB" : NA],
+      ["Touch points", String(n.maxTouchPoints || 0)],
+      ["Cookies enabled", yn(n.cookieEnabled)],
+      ["Do Not Track / GPC", yn(dnt)],
+      ["Connection type", conn || NA],
+      ["Dark mode", yn(mm("(prefers-color-scheme: dark)"))],
+      ["Reduced motion", yn(mm("(prefers-reduced-motion: reduce)"))]
+    ];
+  }
+  // DOM-safe rendering: createElement/textContent only, no innerHTML.
+  function render() {
+    var out = document.getElementById("out");
+    out.replaceChildren();
+    var table = document.createElement("table");
+    signals().forEach(function (row) {
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td");
+      td1.textContent = row[0];
+      var td2 = document.createElement("td");
+      td2.textContent = row[1];
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      table.appendChild(tr);
+    });
+    out.appendChild(table);
+  }
+  document.getElementById("run").addEventListener("click", render);
+  document.getElementById("clear").addEventListener("click", function () {
+    document.getElementById("out").replaceChildren();
+  });
+})();
+</script>
+</body>
+</html>
